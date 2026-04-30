@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Strobe – Stroboskop für iPhone</title>
+<meta name="description" content="Strobe – eine minimalistische Stroboskop-App für iPhone mit Beat-Erkennung und LED-Flash. Keine Daten, keine Cloud." />
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1d1d1f;
+    --muted: #6e6e73;
+    --accent: #0071e3;
+    --card: #f5f5f7;
+    --border: #d2d2d7;
+    --hero-bg: linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --fg: #f5f5f7;
+      --muted: #a1a1a6;
+      --accent: #2997ff;
+      --card: #1c1c1e;
+      --border: #2c2c2e;
+      --hero-bg: linear-gradient(180deg, #0a0a0a 0%, #000000 100%);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 36px 24px 96px;
+  }
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 48px;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    color: var(--fg);
+  }
+  nav a {
+    color: var(--accent);
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 15px;
+  }
+  .hero {
+    text-align: center;
+    padding: 56px 12px 64px;
+    background: var(--hero-bg);
+    border-radius: 28px;
+    border: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    margin: 0 auto 24px;
+    background: radial-gradient(circle at 30% 30%, #ffe066 0%, #ffb703 55%, #fb8500 100%);
+    box-shadow: 0 10px 40px -10px rgba(251, 133, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+  h1 {
+    font-size: 56px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    margin: 0 0 16px;
+  }
+  .tagline {
+    font-size: 21px;
+    color: var(--muted);
+    max-width: 540px;
+    margin: 0 auto 32px;
+  }
+  .badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #000;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 15px;
+    border: 1px solid #000;
+  }
+  .badge.disabled {
+    opacity: 0.55;
+    pointer-events: none;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px dashed var(--border);
+  }
+  @media (prefers-color-scheme: dark) {
+    .badge { background: #fff; color: #000; border-color: #fff; }
+  }
+  .badge .small {
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.7;
+    display: block;
+  }
+  .badge .big {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.1;
+    display: block;
+  }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 0 0 56px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+  }
+  .feature h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .feature p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .feature .emoji {
+    font-size: 24px;
+    display: block;
+    margin-bottom: 8px;
+  }
+  h2 {
+    font-size: 28px;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+    margin: 48px 0 16px;
+  }
+  p.body { color: var(--fg); }
+  .lang-block {
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+    margin-top: 48px;
+  }
+  .lang-tag {
+    display: inline-block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    letter-spacing: 0.02em;
+  }
+  footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  footer a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  footer a:hover { color: var(--accent); }
+  @media (max-width: 720px) {
+    h1 { font-size: 40px; }
+    .tagline { font-size: 18px; }
+    .features { grid-template-columns: 1fr; }
+    .hero { padding: 40px 16px 48px; border-radius: 22px; }
+    .wrap { padding: 24px 18px 64px; }
+    nav a { margin-left: 14px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a href="index.html" class="logo">Strobe</a>
+      <nav>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="icon" aria-hidden="true">⚡</div>
+      <h1>Strobe</h1>
+      <p class="tagline">
+        Ein minimalistisches Stroboskop für dein iPhone. LED-Flash, Beat-Erkennung,
+        keine Daten, keine Cloud.
+      </p>
+      <div class="badges">
+        <a class="badge disabled" aria-disabled="true" href="#" title="Coming soon">
+          <span>
+            <span class="small">Coming soon to the</span>
+            <span class="big">App Store</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <span class="emoji" aria-hidden="true">🎵</span>
+        <h3>Beat-Modus</h3>
+        <p>Live-Beat-Erkennung über das Mikrofon. FFT &amp; Energie-Detection, alles auf dem Gerät.</p>
+      </div>
+      <div class="feature">
+        <span class="emoji" aria-hidden="true">💡</span>
+        <h3>Echte LED</h3>
+        <p>Nutzt die iPhone-LED für hellen, satten Strobe – nicht nur ein Bildschirm-Flash.</p>
+      </div>
+      <div class="feature">
+        <span class="emoji" aria-hidden="true">🔒</span>
+        <h3>Keine Daten</h3>
+        <p>Kein Tracking, kein Account, keine Cloud. Funktioniert komplett offline.</p>
+      </div>
+    </section>
+
+    <h2>Über Strobe</h2>
+    <p class="body">
+      Strobe ist eine puristische Stroboskop-App für iPhone. Du kannst die Frequenz
+      manuell einstellen oder Strobe per Mikrofon im Takt der Musik blitzen lassen.
+      Die App nutzt ausschließlich die LED-Leuchte deines Geräts und sendet keinerlei
+      Daten ins Internet.
+    </p>
+    <p class="body" style="color: var(--muted); font-size: 15px;">
+      <strong>Hinweis:</strong> Stroboskop-Licht kann bei Photosensitivität epileptische
+      Anfälle auslösen. Bitte mit Bedacht verwenden.
+    </p>
+
+    <div class="lang-block">
+      <span class="lang-tag">English</span>
+      <h2 style="margin-top: 8px;">About Strobe</h2>
+      <p class="body">
+        Strobe is a minimalist strobe-light app for iPhone. Set the frequency manually
+        or let Strobe flash along with the beat using the microphone. The app uses only
+        your device's LED and never sends any data over the internet.
+      </p>
+      <p class="body" style="color: var(--muted); font-size: 15px;">
+        <strong>Notice:</strong> Strobe lights can trigger seizures in people with
+        photosensitive epilepsy. Use responsibly.
+      </p>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Jasper Kallfelz</span>
+      <a href="index.html">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="support.html">Support</a>
+    </footer>
+  </div>
+</body>
+</html>
